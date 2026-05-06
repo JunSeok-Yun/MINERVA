@@ -1,0 +1,7 @@
+**.env
+backend/submission-evaluation/gradle.properties
+backend/submission-evaluation/claude.md
+/ai
+/frontend
+/backend
+

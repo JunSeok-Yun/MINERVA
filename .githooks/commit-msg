@@ -1,0 +1,31 @@
+#!/bin/sh
+# commit-msg 훅: 브랜치명에서 S13P31D203-{num} 패턴 추출 → 메시지 뒤에 자동 추가
+
+MSG_FILE="$1"
+[ -f "$MSG_FILE" ] || exit 0
+
+# 1) 자동 커밋 메시지는 패스
+first_line="$(head -n1 "$MSG_FILE")"
+case "$first_line" in
+  "Merge "*|"Revert "*|"fixup!"*|"squash!"*) exit 0 ;;
+esac
+
+# 2) 브랜치명 추출
+branch="$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")"
+
+# 3) Jira 키 (S13P31D203-숫자) 패턴 찾기
+jira_key="$(printf "%s" "$branch" | grep -oE 'S13P31D203-[0-9]+' | tail -n1)"
+
+# 4) 없으면 종료
+[ -n "$jira_key" ] || exit 0
+
+# 5) 이미 메시지에 있으면 종료
+if grep -q "$jira_key" "$MSG_FILE"; then
+  exit 0
+fi
+
+# 6) 메시지 맨 끝에 키 추가
+tmp="$(mktemp)"
+printf "%s %s\n" "$first_line" "$jira_key" > "$tmp"
+tail -n +2 "$MSG_FILE" >> "$tmp"
+mv "$tmp" "$MSG_FILE"
