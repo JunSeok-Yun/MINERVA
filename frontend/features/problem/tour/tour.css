@@ -1,0 +1,163 @@
+/**
+ * driver.js 커스텀 스타일
+ * 라이트 테마 전용 - 자연스러운 애니메이션과 디자인
+ */
+
+/* 오버레이 애니메이션 */
+.driver-overlay {
+  animation: fadeIn 0.3s ease-in-out;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+/* 팝오버 애니메이션 */
+.driver-popover {
+  animation: slideIn 0.3s ease-out;
+  border-radius: 12px;
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+  background: white;
+  max-width: 450px;
+  min-width: 350px;
+}
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 팝오버 제목 */
+.driver-popover-title {
+  font-size: 1.375rem;
+  font-weight: 700;
+  color: #1f2937;
+  margin-bottom: 0.75rem;
+}
+
+/* 팝오버 설명 */
+.driver-popover-description {
+  font-size: 1.0625rem;
+  line-height: 1.7;
+  color: #4b5563;
+}
+
+/* 진행 상태 표시 */
+.driver-popover-progress-text {
+  font-size: 0.875rem;
+  color: #6b7280;
+  font-weight: 500;
+}
+
+/* 버튼 스타일 */
+.driver-popover-footer {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+
+.driver-popover-prev-btn,
+.driver-popover-next-btn {
+  padding: 0.5rem 1rem;
+  border-radius: 8px;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: all 0.2s ease;
+  cursor: pointer;
+  border: none;
+}
+
+.driver-popover-prev-btn {
+  background: #f3f4f6;
+  color: #374151;
+}
+
+.driver-popover-prev-btn:hover {
+  background: #e5e7eb;
+}
+
+.driver-popover-next-btn {
+  background: #3b82f6;
+  color: white;
+}
+
+.driver-popover-next-btn:hover {
+  background: #2563eb;
+  transform: translateY(-1px);
+  box-shadow: 0 4px 12px rgba(59, 130, 246, 0.3);
+}
+
+/* 완료 버튼 (footer의 마지막 단계) */
+.driver-popover-footer .driver-popover-next-btn:last-child {
+  background: #c9cce0;
+}
+
+.driver-popover-footer .driver-popover-next-btn:last-child:hover {
+  background: #c9cce0;
+}
+
+/* 하이라이트된 요소 애니메이션 */
+.driver-active-element {
+  animation: highlight 0.3s ease-out;
+}
+
+@keyframes highlight {
+  from {
+    transform: scale(0.98);
+  }
+  to {
+    transform: scale(1);
+  }
+}
+
+/* 화살표 스타일 */
+.driver-popover-arrow {
+  border-color: white;
+}
+
+/* X 닫기 버튼 (우측 상단) */
+.driver-popover .driver-popover-close-btn {
+  position: absolute !important;
+  top: 0.75rem !important;
+  right: 0.75rem !important;
+  width: 2rem !important;
+  height: 2rem !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  border-radius: 50% !important;
+  background: #f3f4f6 !important;
+  color: #6b7280 !important;
+  font-size: 1.25rem !important;
+  line-height: 1 !important;
+  padding: 0 !important;
+  transition: all 0.2s ease !important;
+  border: none !important;
+  cursor: pointer !important;
+}
+
+.driver-popover .driver-popover-close-btn:hover {
+  background: #e5e7eb !important;
+  color: #374151 !important;
+}
+
+/* 스크롤 부드러움 */
+html.driver-active {
+  scroll-behavior: smooth;
+}
+
+/* 비활성화된 요소 상호작용 방지 */
+.driver-overlay-element {
+  pointer-events: none;
+}

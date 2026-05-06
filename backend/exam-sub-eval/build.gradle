@@ -1,0 +1,78 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.7'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.dumva.examsubeval'
+version = '0.0.1-SNAPSHOT'
+description = 'exam-sub-eval'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+
+def getEnvOrProp(String key) {
+    return findProperty(key) ?: System.getenv(key)
+}
+
+repositories {
+    mavenCentral()
+
+    maven {
+        url = uri(getEnvOrProp("NEXUS_RELEASE_WEB_URL"))
+        allowInsecureProtocol = true
+        credentials {
+            username = getEnvOrProp("NEXUS_USER_NAME")
+            password = getEnvOrProp("NEXUS_PASSWORD")
+        }
+    }
+
+    maven {
+        url = uri(getEnvOrProp("NEXUS_RELEASE_JPA_URL"))
+        allowInsecureProtocol = true
+        credentials {
+            username = getEnvOrProp("NEXUS_USER_NAME")
+            password = getEnvOrProp("NEXUS_PASSWORD")
+        }
+    }
+}
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+dependencies {
+    // ==== JPA & Database ====
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    runtimeOnly 'org.postgresql:postgresql'
+    implementation 'org.springframework.boot:spring-boot-starter-data-mongodb'
+    implementation 'io.hypersistence:hypersistence-utils-hibernate-60:3.5.1'   // TSID 생성
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+    // ==== Web ====
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+
+    // ==== Swagger ====
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.13'
+
+    // ==== Utility ====
+    compileOnly 'org.projectlombok:lombok'
+    annotationProcessor 'org.projectlombok:lombok'
+    implementation 'org.apache.commons:commons-compress:1.25.0'        // 압축 관련 라이브러리
+
+    // ==== Test ====
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    implementation 'com.dumva:common-web:1.4.0'
+    implementation 'com.dumva:common-jpa:1.0.0'
+}
+
+tasks.named('test') {
+    useJUnitPlatform()
+}

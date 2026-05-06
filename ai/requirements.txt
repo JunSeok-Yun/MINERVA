@@ -1,0 +1,36 @@
+# Core Dependencies
+pydantic==2.9.2
+pydantic-settings==2.6.1
+
+# Vector DB & Embeddings
+qdrant-client==1.12.1
+sentence-transformers==3.3.1
+torch>=2.6.0
+
+# HTTP & API Communication
+httpx==0.28.1
+tenacity==9.0.0
+
+# Configuration & Environment
+python-dotenv==1.0.1
+pyyaml==6.0.2
+
+# Logging
+loguru==0.7.3
+
+# Data Validation & Parsing
+python-multipart==0.0.19
+
+# Utilities
+numpy==2.2.0
+
+# Development & Testing
+pytest==8.3.4
+pytest-asyncio==0.25.0
+pytest-cov==6.0.0
+black==24.10.0
+flake8==7.1.1
+mypy==1.13.0
+
+# Optional: Progress bars for batch processing
+tqdm==4.67.1

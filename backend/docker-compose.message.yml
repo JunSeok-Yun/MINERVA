@@ -1,0 +1,16 @@
+services:
+  message:
+      container_name: message
+      build: 
+        context: ./message  
+        args:
+          NEXUS_RELEASE_MESSAGING_URL: ${NEXUS_RELEASE_MESSAGING_URL}
+          NEXUS_USER_NAME: ${NEXUS_USER_NAME}
+          NEXUS_PASSWORD: ${NEXUS_PASSWORD}
+      environment:
+        GOOGLE_EMAIL: ${GOOGLE_EMAIL}
+        GOOGLE_APP_PASSWORD: ${GOOGLE_APP_PASSWORD}
+        KAFKA_SEND_EMAIL_TOPIC: ${KAFKA_SEND_EMAIL_TOPIC}
+        KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      networks:
+        - shared-net

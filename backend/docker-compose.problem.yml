@@ -1,0 +1,62 @@
+services:
+  problem:
+    container_name: problem
+    build:
+      context: ./problem
+      args:
+        NEXUS_RELEASE_WEB_URL: ${NEXUS_RELEASE_WEB_URL}
+        NEXUS_RELEASE_JPA_URL: ${NEXUS_RELEASE_JPA_URL}
+        NEXUS_USER_NAME: ${NEXUS_USER_NAME}
+        NEXUS_PASSWORD: ${NEXUS_PASSWORD}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PROD_DB_URL: ${PROD_DB_URL}
+      PROD_DB_PORT: ${PROD_DB_PORT}
+      PROD_DB_SCHEMA: ${PROD_DB_SCHEMA}
+      PROD_DB_USERNAME: ${PROD_DB_USERNAME}
+      PROD_DB_PASSWORD: ${PROD_DB_PASSWORD}
+      SUBMISSION_EVALUATION_API_URL: ${SUBMISSION_EVALUATION_API_URL}
+      PROD_REDIS_HOST: ${PROD_REDIS_HOST}
+      PROD_REDIS_PORT: ${PROD_REDIS_PORT}
+      PROD_REDIS_PASSWORD: ${PROD_REDIS_PASSWORD}
+    ports:
+      - ${HOST_PROBLEM_PORT}:${PROD_PROBLEM_PORT}
+    networks:
+        - shared-net
+    depends_on:
+      problem-db:
+        condition: service_healthy
+      problem-redis:
+        condition: service_healthy
+      
+  problem-db:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_DB: ${POSTGRES_DB}
+    ports:
+      - ${HOST_PROBLEM_DB_PORT}:${PROD_DB_PORT}
+    volumes:
+      - ${POSTGRES_DATA_PATH}:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${POSTGRES_USER}","-d", "${POSTGRES_DB}"]
+      interval: 5s
+      retries: 10
+    networks:
+        - shared-net
+  problem-redis:
+    image: redis
+    command: ["redis-server", "--requirepass", "${PROD_REDIS_PASSWORD}"]
+    environment:
+      REDIS_PASSWORD: ${PROD_REDIS_PASSWORD}
+    ports:
+      - ${HOST_REDIS_PORT}:${PROD_REDIS_PORT}
+    volumes:
+      - ${REDIS_DATA_PATH}:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${PROD_REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      retries: 10
+    networks:
+      - shared-net

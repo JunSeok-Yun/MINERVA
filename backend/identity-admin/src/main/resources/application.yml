@@ -1,0 +1,60 @@
+spring:
+  application:
+    name: identity-admin
+  profiles:
+    include:
+      - database
+  security:
+    oauth2:
+      client:
+        registration:
+          google:
+            client-id: ${GOOGLE_CLIENT_ID}
+            client-secret: ${GOOGLE_CLIENT_SECRET}
+            scope: email, profile
+            redirect-uri: ${GOOGLE_OAUTH_REDIRECT_URL}
+    jwt:
+      access:
+        expiration: 3600
+      rsa:
+        pem:
+          keystore:
+            private-key: classpath:/private_key.pem
+            public-key: classpath:/public_key.pem
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS}
+
+logging:
+  level:
+    com:
+      dumva:
+        identity-admin: INFO
+
+springdoc:
+  cache:
+    disabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+
+kafka:
+  topic:
+    candidate-send-email-topic: ${KAFKA_SEND_EMAIL_TOPIC}
+  producer:
+    client-id: ${KAFKA_PRODUCER_CLIENT_ID}
+    acks: all
+    retries: 3
+
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  security:            
+    jwt:
+      rsa:
+        pem:
+          keystore:
+            private-key: ${PROD_PRIVATE_KEY}
+            public-key: ${PROD_PUBLIC_KEY}

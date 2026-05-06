@@ -1,0 +1,55 @@
+server:
+  address: 0.0.0.0
+  port: 8080
+
+spring:
+  application:
+    name: exam
+  datasource:
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      show-sql: true
+    open-in-view: false
+  profiles:
+    active: dev
+
+submission:
+  evaluation:
+    api:
+      url: ${EXAM_SUB_EVAL_SERVICE_URL}
+
+user:
+  service:
+    url: ${USER_SERVICE_URL}
+
+service:
+  grading:
+    base-url: ${EXAM_SUB_EVAL_SERVICE_URL}
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: "*"
+  endpoint:
+    health:
+      show-details: always
+
+logging:
+  level:
+    root: info
+    org.springframework.web: debug
+    org.hibernate.SQL: debug
+    org.hibernate.type.descriptor.sql.BasicBinder: trace
+
+
+springdoc:
+  cache:
+    disabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs

@@ -1,0 +1,23 @@
+spring:
+  profiles:
+    include:
+      - database
+  mvc:
+    async:
+      request-timeout: 600000  # 10분 (기본 30000)
+gms:
+  api:
+    url: ${GMS_API_URL}
+    key: ${GMS_API_KEY}
+    model: ${GMS_API_MODEL}
+problem:
+  api:
+    url: ${PROBLEM_API_URL}
+springdoc:
+  cache:
+    disabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+  api-docs:
+    path: /v3/api-docs
+

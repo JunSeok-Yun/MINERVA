@@ -1,0 +1,27 @@
+spring: #default configuration
+  datasource:
+    url: jdbc:mysql://${LOCAL_DB_URL}:${LOCAL_DB_PORT}/${LOCAL_DB_SCHEMA}
+    username: ${LOCAL_DB_USERNAME}
+    password: ${LOCAL_DB_PASSWORD}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        jdbc.batch_size: 100
+        order_inserts: true
+        order_updates: true
+    show-sql: true
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: jdbc:mysql://${PROD_DB_URL}:${PROD_DB_PORT}/${PROD_DB_SCHEMA}
+    username: ${PROD_DB_USERNAME}
+    password: ${PROD_DB_PASSWORD}
+  jpa:
+    hibernate:
+      ddl-auto: update

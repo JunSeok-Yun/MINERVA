@@ -1,0 +1,5 @@
+spring:
+  datasource:
+    url: ${DEV_POSTGRES_URL}
+    username: ${DEV_POSTGRES_USERNAME}
+    password: ${DEV_POSTGRES_PASSWORD}

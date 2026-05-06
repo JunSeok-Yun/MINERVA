@@ -1,0 +1,103 @@
+plugins {
+	id 'java'
+	id 'org.springframework.boot' version '3.5.6'
+	id 'io.spring.dependency-management' version '1.1.7'
+	id "org.sonarqube" version "6.3.1.5724"
+}
+
+group = 'com.dumva'
+version = '0.0.1-SNAPSHOT'
+description = 'Demo project for Spring Boot'
+
+java {
+	toolchain {
+		languageVersion = JavaLanguageVersion.of(21)
+	}
+}
+
+configurations {
+	compileOnly {
+		extendsFrom annotationProcessor
+	}
+}
+
+def getEnvOrProp(String key) {
+    return findProperty(key) ?: System.getenv(key)
+}
+
+repositories {
+    mavenCentral()
+
+    maven {
+        url = uri(getEnvOrProp("NEXUS_RELEASE_WEB_URL"))
+        allowInsecureProtocol = true
+        credentials {
+            username = getEnvOrProp("NEXUS_USER_NAME")
+            password = getEnvOrProp("NEXUS_PASSWORD")
+        }
+    }
+
+    maven {
+        url = uri(getEnvOrProp("NEXUS_RELEASE_JPA_URL"))
+        allowInsecureProtocol = true
+        credentials {
+            username = getEnvOrProp("NEXUS_USER_NAME")
+            password = getEnvOrProp("NEXUS_PASSWORD")
+        }
+    }
+
+    maven {
+        url = uri(getEnvOrProp("NEXUS_RELEASE_MESSAGING_URL"))
+        allowInsecureProtocol = true
+        credentials {
+            username = getEnvOrProp("NEXUS_USER_NAME")
+            password = getEnvOrProp("NEXUS_PASSWORD")
+        }
+    }
+}
+
+
+dependencies {
+	// Spring Boot 기본 스타터
+	implementation 'org.springframework.boot:spring-boot-starter-web'        // 웹 애플리케이션 개발
+	implementation 'org.springframework.boot:spring-boot-starter-data-jpa'   // JPA & Hibernate 연동
+
+    //Encoding
+    implementation 'org.springframework.security:spring-security-crypto'
+
+	// Lombok
+	compileOnly 'org.projectlombok:lombok'
+	annotationProcessor 'org.projectlombok:lombok'
+
+	// Database Driver (MySQL)
+	runtimeOnly 'com.mysql:mysql-connector-j'
+	implementation 'io.hypersistence:hypersistence-utils-hibernate-60:3.5.1'   // TSID 생성
+
+	// JWT
+	implementation 'io.jsonwebtoken:jjwt-api:0.11.5'
+	implementation 'io.jsonwebtoken:jjwt-impl:0.11.5'
+	implementation 'io.jsonwebtoken:jjwt-jackson:0.11.5'
+
+	// Testing
+	testImplementation 'org.springframework.boot:spring-boot-starter-test'       // 기본 테스트 라이브러리
+	testImplementation 'org.springframework.security:spring-security-test'       // Security 관련 테스트
+	testRuntimeOnly 'org.junit.platform:junit-platform-launcher'                 // JUnit 런처
+
+	// Swagger
+	implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.13'
+
+    //email sender
+    implementation 'org.springframework.boot:spring-boot-starter-mail'
+
+    //kafka
+    implementation 'org.springframework.kafka:spring-kafka'
+
+
+    implementation 'com.dumva:common-web:1.4.0'
+	implementation 'com.dumva:common-jpa:1.0.0'
+    implementation 'com.dumva:common-messaging:1.1.1'
+}
+
+tasks.named('test') {
+	useJUnitPlatform()
+}

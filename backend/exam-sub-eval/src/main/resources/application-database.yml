@@ -1,0 +1,30 @@
+spring:
+  datasource:
+    url: jdbc:postgresql://${LOCAL_DB_URL}:${LOCAL_DB_PORT}/${LOCAL_DB_SCHEMA}
+    username: ${LOCAL_DB_USERNAME}
+    password: ${LOCAL_DB_PASSWORD}
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+    show-sql: true
+
+  data:
+    mongodb:
+      uri: mongodb://${LOCAL_MONGO_HOST}:${LOCAL_MONGO_PORT}/${LOCAL_MONGO_DB}
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+  datasource:
+    url: jdbc:postgresql://${PROD_DB_URL}:${PROD_DB_PORT}/${PROD_DB_SCHEMA}
+    username: ${PROD_DB_USERNAME}
+    password: ${PROD_DB_PASSWORD}
+  data:
+    mongodb:
+      uri: mongodb://${PROD_MONGO_USERNAME}:${PROD_MONGO_PASSWORD}@${PROD_MONGO_HOST}:${PROD_MONGO_PORT}/${PROD_MONGO_DB}?authSource=admin
+      auto-index-creation: true

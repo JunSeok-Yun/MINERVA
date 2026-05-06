@@ -1,0 +1,55 @@
+services:
+  identity-admin:
+    container_name: identity_admin
+    build: 
+      context: ./identity-admin
+      args:
+        NEXUS_RELEASE_WEB_URL: ${NEXUS_RELEASE_WEB_URL}
+        NEXUS_RELEASE_JPA_URL: ${NEXUS_RELEASE_JPA_URL}
+        NEXUS_USER_NAME: ${NEXUS_USER_NAME}
+        NEXUS_PASSWORD: ${NEXUS_PASSWORD}
+        NEXUS_RELEASE_MESSAGING_URL: ${NEXUS_RELEASE_MESSAGING_URL}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PROD_DB_URL: ${PROD_DB_URL}
+      PROD_DB_PORT: ${PROD_DB_PORT}
+      PROD_DB_SCHEMA: ${PROD_DB_SCHEMA}
+      PROD_DB_USERNAME: ${PROD_DB_USERNAME}
+      PROD_DB_PASSWORD: ${PROD_DB_PASSWORD}
+      GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID}
+      GOOGLE_CLIENT_SECRET: ${GOOGLE_CLIENT_SECRET}
+      GOOGLE_OAUTH_REDIRECT_URL: ${GOOGLE_OAUTH_REDIRECT_URL}
+      PROD_PRIVATE_KEY: file:${PROD_PRIVATE_KEY_PATH}
+      PROD_PUBLIC_KEY: file:${PROD_PUBLIC_KEY_PATH}
+      KAFKA_SEND_EMAIL_TOPIC: ${KAFKA_SEND_EMAIL_TOPIC}
+      KAFKA_PRODUCER_CLIENT_ID: ${KAFKA_PRODUCER_CLIENT_ID}
+      KAFKA_BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+    volumes:
+      - ${HOST_PRIVATE_KEY_PATH}:${PROD_PRIVATE_KEY_PATH}
+      - ${HOST_PUBLIC_KEY_PATH}:${PROD_PUBLIC_KEY_PATH}
+    ports:
+      - ${HOST_ADMIN_PORT}:${PROD_ADMIN_PORT}
+    networks:
+        - shared-net
+    depends_on:
+      admin-db:
+        condition: service_healthy
+       
+  admin-db:
+    image: mysql:8.4
+    container_name: mysql
+    ports:
+     - ${HOST_ADMIN_DB_PORT}:${PROD_DB_PORT} 
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_DATABASE: ${PROD_DB_SCHEMA}
+    volumes:
+      - ${MYSQL_DATA_PATH}:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping"]
+      interval: 5s
+      retries: 10        
+    networks:
+        - shared-net

@@ -1,0 +1,56 @@
+spring:
+  application:
+    name: gateway
+server:
+  port: 8000
+backend:
+  jwks:
+    path: ${BACKEND_JWKS_PATH}
+  base:
+    url:
+      user-service: http://localhost:8080
+      problem-service: http://localhost:8080
+      submission-evaluation-service: http://localhost:8080
+springdoc:
+  cache:
+    disabled: true
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: user
+        url: /v3/api-docs/users
+      - name: submission
+        url: /v3/api-docs/submissions
+      - name: problem
+        url: /v3/api-docs/problems
+      - name: exam
+        url: /v3/api-docs/exams
+      - name: exam-submission-evaluation
+        url: /v3/api-docs/exam-submission-evaluation
+  api-docs:
+    enabled: true
+logging:
+  level:
+    root: INFO
+    org:
+      springframework:
+        security: DEBUG
+front:
+  domain: front-domain.com
+---
+spring:
+  config:
+    activate:
+      on-profile: prod
+server:
+  port: ${PROD_GATEWAY_PORT}
+backend:
+  base:
+    url:
+      user-service: http://${PROD_ADMIN_URL}:${PROD_ADMIN_PORT}
+      problem-service: http://${PROD_PROBLEM_URL}:${PROD_PROBLEM_PORT}
+      submission-evaluation-service: http://${PROD_SUBMISSION_EVALUATION_URL}:${PROD_SUBMISSION_EVALUATION_PORT}
+      exam-service: http://${PROD_EXAM_URL}:${PROD_EXAM_PORT}
+      exam-submission-evaluation-service: http://${PROD_EXAM_SUBMISSION_EVALUATION_URL}:${PROD_EXAM_SUBMISSION_EVALUATION_PORT}
+front:
+  domain: ${PROD_FRONT_DOMAIN}

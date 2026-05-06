@@ -1,0 +1,66 @@
+plugins {
+    id 'java'
+    id 'maven-publish'
+    id 'org.springframework.boot' version '3.5.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+}
+
+group = 'com.dumva'
+version = '1.0.0'
+ext {
+    artifact = 'common-jpa'
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java
+            versionMapping {
+                allVariants {
+                    fromResolutionResult()
+                }
+            }
+
+            groupId = project.group
+            artifactId = project.ext.artifact
+            version = project.version
+        }
+    }
+
+    repositories {
+        maven {
+            name = 'common-jpa'
+            url = uri(findProperty('NEXUS.RELEASE_URL') as String)
+
+            credentials {
+                username = findProperty('NEXUS.USER_NAME') as String
+                password = findProperty('NEXUS.PASSWORD') as String
+            }
+
+            allowInsecureProtocol = true
+        }
+    }
+}
+
+repositories {
+    mavenCentral()
+}
+
+bootJar {
+    enabled = false
+}
+
+jar {
+    enabled = true
+    archiveBaseName.set(project.name)   // 이름
+    archiveVersion.set(project.version) // 버전
+    archiveClassifier.set("")           // plain 제거
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+}
+
+test {
+    useJUnitPlatform()
+}

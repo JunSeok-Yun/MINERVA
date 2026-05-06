@@ -1,0 +1,89 @@
+services:
+  submission-evaluation:
+    container_name: submission_evaluation
+    build:
+      context: ./submission-evaluation
+      args:
+        NEXUS_RELEASE_WEB_URL: ${NEXUS_RELEASE_WEB_URL}
+        NEXUS_RELEASE_JPA_URL: ${NEXUS_RELEASE_JPA_URL}
+        NEXUS_USER_NAME: ${NEXUS_USER_NAME}
+        NEXUS_PASSWORD: ${NEXUS_PASSWORD}
+    environment:
+      SPRING_PROFILES_ACTIVE: prod
+      PROD_DB_URL: ${PROD_DB_URL}
+      PROD_DB_SCHEMA: ${PROD_DB_SCHEMA}
+      PROD_DB_USERNAME: ${PROD_DB_USERNAME}
+      PROD_DB_PASSWORD: ${PROD_DB_PASSWORD}
+      PROD_DB_PORT: ${PROD_DB_PORT}
+      PROD_MONGO_USERNAME: ${PROD_MONGO_USERNAME}
+      PROD_MONGO_PASSWORD: ${PROD_MONGO_PASSWORD}
+      PROD_MONGO_HOST: ${PROD_MONGO_HOST}
+      PROD_MONGO_PORT: ${PROD_MONGO_PORT}
+      PROD_MONGO_DB: ${PROD_MONGO_DB}
+      GMS_API_URL: ${GMS_API_URL}
+      GMS_API_KEY: ${GMS_API_KEY}
+      GMS_API_MODEL: ${GMS_API_MODEL}
+      PROBLEM_API_URL: ${PROBLEM_API_URL}
+      PROD_REDIS_HOST: ${PROD_REDIS_HOST}
+      PROD_REDIS_PORT: ${PROD_REDIS_PORT}
+      PROD_REDIS_PASSWORD: ${PROD_REDIS_PASSWORD}
+    volumes:
+      - ${SOCKET_ENV}
+    ports: 
+      - ${HOST_SUBMISSION_EVALUATION_PORT}:${PROD_SUBMISSION_EVALUATION_PORT}
+    networks:
+      - shared-net
+    depends_on:
+      submission-evaluation-postgres:
+        condition: service_healthy
+      submission-evaluation-mongo:
+        condition: service_healthy
+      submission-evaluation-redis:
+        condition: service_healthy
+  submission-evaluation-postgres:
+    image: postgres
+    environment:
+      POSTGRES_PASSWORD: ${PROD_DB_PASSWORD}
+      POSTGRES_USER: ${PROD_DB_USERNAME}
+      POSTGRES_DB: ${PROD_DB_SCHEMA}
+    ports:
+      - ${HOST_POSTGRES_PORT}:${PROD_DB_PORT}
+    volumes:
+      - ${POSTGRES_DATA_PATH}:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "${PROD_DB_USERNAME}", "-d", "${PROD_DB_SCHEMA}"]
+      interval: 5s
+      retries: 10
+    networks:
+        - shared-net
+  submission-evaluation-mongo:
+    image: mongo
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: ${PROD_MONGO_USERNAME}
+      MONGO_INITDB_ROOT_PASSWORD: ${PROD_MONGO_PASSWORD}
+      MONGO_INITDB_DATABASE: ${PROD_MONGO_DB}
+    ports:
+      - ${HOST_MONGO_PORT}:${PROD_MONGO_PORT}
+    volumes:
+      - ${MONGO_DATA_PATH}:/data/db
+    healthcheck:
+      test: ["CMD", "mongosh", "--username=${PROD_MONGO_USERNAME}", "--password=${PROD_MONGO_PASSWORD}", "--eval", "db.adminCommand('ping')"]
+      interval: 10s
+      retries: 10
+    networks:
+        - shared-net
+  submission-evaluation-redis:
+    image: redis
+    command: ["redis-server", "--requirepass", "${PROD_REDIS_PASSWORD}"]
+    environment:
+      REDIS_PASSWORD: ${PROD_REDIS_PASSWORD}
+    ports:
+      - ${HOST_REDIS_PORT}:${PROD_REDIS_PORT}
+    volumes:
+      - ${REDIS_DATA_PATH}:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "-a", "${PROD_REDIS_PASSWORD}", "ping"]
+      interval: 10s
+      retries: 10
+    networks:
+      - shared-net

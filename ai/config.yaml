@@ -1,0 +1,118 @@
+# ===== Application Settings =====
+application:
+  name: rag-problem-generator
+  version: 1.0.0
+  environment: development
+  log_level: INFO
+
+# ===== Problem API Settings =====
+problem_api:
+  url: https://k13d203.p.ssafy.io/api/v1
+  timeout: 30.0
+
+# ===== GMS API Settings =====
+gms:
+  url: https://gms.ssafy.io/gmsapi/api.openai.com/v1/chat/completions
+  model_name: gpt-5-mini
+  temperature: 1.0
+  max_tokens: 10000
+  timeout: 180
+
+# ===== Gemini API Settings =====
+gemini:
+  api_base_url: https://gms.ssafy.io/gmsapi/generativelanguage.googleapis.com/v1beta/models
+  model_name: gemini-2.5-pro
+
+# ===== Claude API Settings =====
+claude:
+  api_url: https://gms.ssafy.io/gmsapi/api.anthropic.com/v1/messages
+  model_name: claude-opus-4-1-20250805
+  anthropic_version: "2023-06-01"
+  max_tokens: 1024
+
+# ===== Qdrant Vector DB Settings =====
+qdrant:
+  url: http://localhost:6333
+  timeout: 30
+  vector_dimension: 768
+  similarity_threshold: 0.85
+
+# ===== Embedding Settings =====
+embedding:
+  model_name: sentence-transformers/all-mpnet-base-v2
+  batch_size: 32
+
+# ===== Problem Generation Settings =====
+problem_generation:
+  code_review_count: 1
+  intent_count: 1
+  pending_problems_dir: pending_problems
+  rag_context_size: 5
+  max_generation_retries: 3
+  retry_delay: 5
+
+# ===== AI Validation Settings =====
+ai_validation:
+  threshold: 8.0
+  answer_max_length: 300
+  default_score: 7
+  enable_gpt: false
+  enable_gemini: false
+  enable_claude: false
+
+# ===== Processing Settings =====
+processing:
+  qdrant_scroll_limit: 100
+  problem_content_max_length: 500
+
+# ===== Topic Analysis Settings =====
+topics:
+  code_review:
+    - NullPointerException
+    - CheckedException
+    - RuntimeException
+    - ExceptionHandling
+    - ConcurrentModification
+    - ThreadSafety
+    - Deadlock
+    - RaceCondition
+    - ResourceLeak
+    - MemoryLeak
+    - ConnectionLeak
+    - SecurityVulnerability
+    - SQLInjection
+    - XSS
+    - CSRF
+    - AuthenticationIssue
+    - PerformanceIssue
+    - InfiniteLoop
+    - N+1Query
+    - CodeSmell
+    - LogicError
+    - TypeMismatch
+    - BoundaryCondition
+    - BestPractices
+    - AntiPattern
+    - DesignPattern
+
+  intent:
+    - Array
+    - LinkedList
+    - Stack
+    - Queue
+    - Tree
+    - Graph
+    - HashMap
+    - Set
+    - Recursion
+    - Iteration
+    - TwoPointers
+    - SlidingWindow
+    - Inheritance
+    - Polymorphism
+    - Encapsulation
+    - AbstractClass
+    - Interface
+    - Lambda
+    - Stream
+    - HigherOrderFunction

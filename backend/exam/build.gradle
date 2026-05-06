@@ -1,0 +1,117 @@
+plugins {
+    id 'java'
+    id 'org.springframework.boot' version '3.5.6'
+    id 'io.spring.dependency-management' version '1.1.7'
+    id 'org.asciidoctor.jvm.convert' version '3.3.2'
+    id 'jacoco'
+}
+
+group = 'com.dumva'
+version = '0.0.1-SNAPSHOT'
+
+java {
+    toolchain {
+        languageVersion = JavaLanguageVersion.of(21)
+    }
+}
+
+configurations {
+    compileOnly {
+        extendsFrom annotationProcessor
+    }
+}
+
+def getEnvOrProp(String key) {
+    return findProperty(key) ?: System.getenv(key)
+}
+
+
+repositories {
+    mavenCentral()
+
+    maven {
+        url = uri(getEnvOrProp("NEXUS_RELEASE_WEB_URL"))
+        allowInsecureProtocol = true
+        credentials {
+            username = getEnvOrProp("NEXUS_USER_NAME")
+            password = getEnvOrProp("NEXUS_PASSWORD")
+        }
+    }
+
+    maven {
+        url = uri(getEnvOrProp("NEXUS_RELEASE_JPA_URL"))
+        allowInsecureProtocol = true
+        credentials {
+            username = getEnvOrProp("NEXUS_USER_NAME")
+            password = getEnvOrProp("NEXUS_PASSWORD")
+        }
+    }
+}
+
+
+ext {
+    set('snippetsDir', file("build/generated-snippets"))
+}
+
+dependencies {
+    implementation 'org.springframework.boot:spring-boot-starter-data-jpa'
+    implementation 'org.springframework.boot:spring-boot-starter-web'
+    implementation 'org.springframework.boot:spring-boot-starter-webflux'
+
+    implementation 'io.hypersistence:hypersistence-utils-hibernate-60:3.5.1'
+
+    // === redis ===
+    implementation 'org.springframework.boot:spring-boot-starter-data-redis'
+
+    compileOnly 'org.projectlombok:lombok'
+
+    developmentOnly 'org.springframework.boot:spring-boot-devtools'
+
+    runtimeOnly 'org.postgresql:postgresql'
+
+    annotationProcessor 'org.projectlombok:lombok'
+
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    testImplementation 'io.rest-assured:rest-assured'
+    testImplementation 'org.springframework.restdocs:spring-restdocs-restassured'
+    testImplementation 'org.springframework.security:spring-security-test'
+    testImplementation 'com.h2database:h2:2.2.220'
+    testImplementation 'org.testcontainers:testcontainers:1.19.0'
+
+    // ==== Swagger ====
+    implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:2.8.13'
+
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+
+    implementation 'com.dumva:common-web:1.4.0'
+    implementation 'com.dumva:common-jpa:1.0.0'
+
+}
+
+jacoco {
+    toolVersion = "0.8.11"
+}
+
+tasks.named('test') {
+    outputs.dir snippetsDir
+    useJUnitPlatform()
+    finalizedBy(tasks.named('jacocoTestReport'))
+}
+
+
+tasks.named("build") {
+    dependsOn(tasks.named("asciidoctor"))
+}
+
+tasks.named('asciidoctor') {
+    inputs.dir snippetsDir
+    dependsOn test
+}
+
+tasks.named('jacocoTestReport') {
+    dependsOn(tasks.named('test'))
+    reports {
+        xml.required.set(true)
+        html.required.set(true)
+    }
+}
